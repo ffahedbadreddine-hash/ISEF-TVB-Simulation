@@ -1,0 +1,5 @@
+numpy==2.5.1
+scipy==1.18.0
+matplotlib==3.11.1
+numba==0.67.0
+tvb-library==2.10.0

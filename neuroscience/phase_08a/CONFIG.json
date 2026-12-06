@@ -1,0 +1,17 @@
+{
+  "purpose": "Generic deterministic regional Jansen–Rit benchmark",
+  "midpoints_mV": [6.0, 5.52],
+  "model": {"A": 3.25, "B": 22.0, "a": 0.1, "b": 0.05, "v0": "case midpoint", "nu_max": 0.0025, "r": 0.56, "J": 135.0, "a_1": 1.0, "a_2": 0.8, "a_3": 0.25, "a_4": 0.25, "mu": 0.22},
+  "model_time_unit": "ms",
+  "coupling": {"class": "SigmoidalJansenRit", "cmin": 0.0, "cmax_per_ms": 0.005, "midpoint_mV": "case midpoint", "r_per_mV": 0.56, "strength": 1.0},
+  "normalization": "Divide all weights by the maximum raw incoming row sum. Preserve the diagonal.",
+  "speed_m_per_s": 3.0,
+  "integrator": "HeunDeterministic",
+  "steps_ms": [1.0, 0.5, 0.25],
+  "output_ms": 4.0,
+  "duration_ms": 24000,
+  "discard_ms": 4000,
+  "history": "All zeros over the full quantized horizon, with no stochastic drive or stimulus.",
+  "controls": {"isolated_max_error_mV": 1e-8, "isolated_duration_ms": 2000, "two_node_dt_ms": 1.0, "two_node_length_mm": 10.6, "two_node_speed_m_per_s": 2.0, "two_node_signal_threshold_mV": 1e-10, "two_node_perturbation_mV": 0.1},
+  "convergence_diagnostics_finest_pair": {"short_window_ms": 1000, "output_rms_mV_at_most": 0.1, "median_absolute_fc_delta_at_most": 0.02, "median_psd_relative_l1_at_most": 0.1, "median_peak_shift_hz_at_most": 0.125}
+}
