@@ -1,0 +1,44 @@
+name: Phase 09 TVB-Aβ42 simulation
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "neuroscience/phase_09_abeta/**"
+      - "neuroscience/phase_08a/**"
+      - ".github/workflows/phase09-abeta.yml"
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: "pip"
+          cache-dependency-path: neuroscience/phase_08a/requirements.txt
+      - name: Install pinned simulation environment
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r neuroscience/phase_08a/requirements.txt
+          python -m pip check
+      - name: Test Aβ kinetic equations
+        working-directory: neuroscience/phase_09_abeta
+        run: python -m unittest -v test_abeta_kinetics.py
+      - name: Run TVB and Aβ multiscale simulation
+        working-directory: neuroscience/phase_09_abeta
+        run: |
+          python simulate.py results
+          python figures.py results
+      - name: Upload simulation outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase09-tvb-abeta-results
+          path: neuroscience/phase_09_abeta/results/
+          if-no-files-found: warn
+          retention-days: 14

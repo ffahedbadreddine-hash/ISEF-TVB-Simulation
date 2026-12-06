@@ -14,3 +14,8 @@ The following project-authored source files were copied from the recorded prelim
 | `neuroscience/phase_08a/figures.py` | `e60d324234e9981598ffa56bfba9a955068cd123` |
 | `neuroscience/phase_08a/requirements.txt` | `5da59856010b38a4b6e47c0d29e2f21914373c97` |
 | `neuroscience/phase_08a/test_phase_08a.py` | `aeefcc74bba8ebce072a5501707644f2ec86a428` |
+
+
+## Phase 09 additions
+
+The files under `neuroscience/phase_09_abeta/` and the workflow `.github/workflows/phase09-abeta.yml` were newly authored for this public repository as an AI-assisted exploratory extension. They are not copied from the source project snapshot listed above. The molecular equations are documented in the Phase 09 README; rate parameters are literature-informed in-vitro Aβ42 reference values, while the neural-activity source gain and monomer clearance half-life are explicit exploratory assumptions. This code has not been validated against patient or human-brain data.

@@ -4,6 +4,7 @@ A reproducible research-code workspace for two deterministic **The Virtual Brain
 
 - **Phase 7B — single neural mass:** checks an independent Jansen–Rit implementation against TVB, evaluates integration accuracy, and generates waveform / spectral summaries.
 - **Phase 8A — 76-region network:** runs a deterministic regional network using TVB's public 76-region demonstration connectivity, with physical tract-length delays, then evaluates regional dynamics and step-size sensitivity.
+- **Phase 09 — Aβ42 extension:** links regional Jansen–Rit activity to a slow-time Aβ42 monomer-supply model with primary nucleation, fibril elongation, and fibril-surface secondary nucleation.
 
 This repository is a numerical simulation and reproducibility project. The configurations are **generic mathematical benchmarks**, not validated healthy, Alzheimer's disease, patient-specific, EEG, or therapeutic models. The reported outputs do not establish a biological or clinical effect.
 
@@ -20,13 +21,20 @@ This repository is a numerical simulation and reproducibility project. The confi
     │   ├── figures.py
     │   ├── requirements.txt
     │   └── test_benchmark.py
-    └── phase_08a/
+    ├── phase_08a/
+    │   ├── CONFIG.json
+    │   ├── analyze.py
+    │   ├── figures.py
+    │   ├── network.py
+    │   ├── requirements.txt
+    │   └── test_phase_08a.py
+    └── phase_09_abeta/
         ├── CONFIG.json
-        ├── analyze.py
+        ├── README.md
+        ├── abeta_kinetics.py
+        ├── simulate.py
         ├── figures.py
-        ├── network.py
-        ├── requirements.txt
-        └── test_phase_08a.py
+        └── test_abeta_kinetics.py
 ~~~
 
 Generated result folders are intentionally excluded from Git. The regional network stores full arrays locally because they are large; they are not committed to this repository.
@@ -175,6 +183,21 @@ The full simulation arrays are written to the separate full_output folder, one c
 There are two midpoint settings and three integration steps (1.0, 0.5, and 0.25 ms), so six full-output arrays are produced. The original runs used roughly 137 MiB for the six arrays; leave additional room for the Python environment and plots.
 
 **Important:** run figures.py after analyze.py, and run the Phase 8A tests only after the baseline results exist. The test suite reads the local results folder.
+
+## Phase 09 — Aβ42 aggregation extension
+
+Phase 09 connects the existing TVB Jansen–Rit network to a slow-time regional Aβ42 kinetic model. Read [the full Phase 09 guide](neuroscience/phase_09_abeta/README.md) before interpreting outputs.
+
+~~~bash
+cd neuroscience/phase_09_abeta
+python -m unittest -v test_abeta_kinetics.py
+python simulate.py results
+python figures.py results
+~~~
+
+The simulation first runs the 76-region TVB model, derives a normalized regional activity index from the Jansen–Rit pyramidal sigmoid, and then uses that index to modulate an Aβ monomer-supply term. The molecular model includes primary nucleation, elongation, and fibril-surface secondary nucleation over a separate 24-hour time window. It evaluates secondary-nucleation multipliers of 0×, 1×, 10×, and 100× plus a uniform-activity control.
+
+This is a **one-way, exploratory multiscale model**. Fibril mass is not fed back into Jansen–Rit parameters. The in-vitro aggregation reference parameters, assumed monomer clearance, activity-to-supply gain, and public demonstration connectome are not calibrated to human brain tissue or an Alzheimer's cohort. See the Phase 09 guide for equations, assumptions, tests, and limitations. A GitHub Actions workflow is included to run this phase and retain its result bundle as an artifact.
 
 ## 5. Configuration and analysis definitions
 
