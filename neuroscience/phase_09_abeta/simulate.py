@@ -68,6 +68,7 @@ def run_tvb_activity() -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
 
 def write_results(output_dir: Path) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
+    net = CONFIG["tvb"]
     time_ms, labels, activity, network_metadata = run_tvb_activity()
     result = simulate_scenarios(activity, labels)
     time_hours = result["time_hours"]
