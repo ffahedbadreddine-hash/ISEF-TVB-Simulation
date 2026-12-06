@@ -1,5 +1,6 @@
-"""Plot results from the Phase 09 TVB–Aβ multiscale simulation."""
+"""Plot Aβ kinetics and actual TVB 76-region centroid/connectivity views."""
 import argparse
+import json
 from pathlib import Path
 
 import matplotlib
@@ -8,15 +9,60 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
+def make_brain_network(data, root: Path) -> None:
+    """Draw orthogonal projections of TVB region centroids with strong structural edges."""
+    centres = np.asarray(data["region_centres"], dtype=float)
+    weights = np.asarray(data["normalized_structural_weights"], dtype=float)
+    labels = data["labels"].astype(str)
+    mass = np.asarray(data["k2_x1_activity_fibril_mass_uM"][-1], dtype=float)
+
+    if centres.shape != (len(labels), 3) or weights.shape != (len(labels), len(labels)):
+        raise ValueError("Region coordinates, labels, and connectivity matrix do not align")
+
+    upper = np.triu(weights, 1)
+    nonzero = upper[upper > 0]
+    threshold = float(np.quantile(nonzero, 0.90)) if nonzero.size else np.inf
+    edge_i, edge_j = np.where(upper >= threshold)
+    projections = ((0, 1, "XY projection"), (0, 2, "XZ projection"), (1, 2, "YZ projection"))
+
+    fig, axes = plt.subplots(1, 3, figsize=(14, 5), layout="constrained")
+    for ax, (x, y, title) in zip(axes, projections):
+        for i, j in zip(edge_i, edge_j):
+            ax.plot(
+                [centres[i, x], centres[j, x]],
+                [centres[i, y], centres[j, y]],
+                color="0.55", alpha=0.20, linewidth=0.45, zorder=1,
+            )
+        points = ax.scatter(
+            centres[:, x], centres[:, y], c=mass, cmap="viridis",
+            s=42, edgecolors="black", linewidths=0.35, zorder=2,
+        )
+        ax.set_title(title)
+        ax.set_xlabel(f"Coordinate {('X', 'Y', 'Z')[x]} (dataset units)")
+        ax.set_ylabel(f"Coordinate {('X', 'Y', 'Z')[y]} (dataset units)")
+        ax.set_aspect("equal", adjustable="datalim")
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.grid(alpha=0.12)
+
+    colorbar = fig.colorbar(points, ax=axes, shrink=0.80, pad=0.02)
+    colorbar.set_label("Modeled final Aβ fibril mass (µM; reference k₂ scenario)")
+    fig.suptitle(
+        f"TVB connectivity_76: {len(labels)} region centroids and strongest 10% of edges\n"
+        "Node colours show modeled Aβ fibril mass; this is not a cortical surface rendering",
+        fontsize=12,
+    )
+    fig.savefig(root / "brain_network.png", dpi=190, facecolor="white")
+    plt.close(fig)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results", nargs="?", type=Path, default=Path("results"))
     args = parser.parse_args()
     root = args.results
     data = np.load(root / "abeta_network_timeseries.npz", allow_pickle=False)
-    summary = __import__("json").loads((root / "summary.json").read_text())
+    summary = json.loads((root / "summary.json").read_text())
 
-    labels = data["labels"].astype(str)
     activity = data["tvb_activity_fraction"]
     time = data["time_hours"]
     colors = {
@@ -37,10 +83,7 @@ def main() -> None:
     fig, axes = plt.subplots(2, 2, figsize=(12, 8), layout="constrained")
     ax = axes[0, 0]
     for name, color in colors.items():
-        key = f"{name}_fibril_mass_uM"
-        if key not in data:
-            continue
-        values = data[key]
+        values = data[f"{name}_fibril_mass_uM"]
         mean = values.mean(axis=1)
         lo, hi = np.quantile(values, [0.1, 0.9], axis=1)
         ax.plot(time, mean, color=color, label=display[name])
@@ -58,21 +101,22 @@ def main() -> None:
     ax.legend(frameon=False, fontsize=8)
 
     ax = axes[1, 0]
-    for name in ("k2_x0_activity", "k2_x1_activity", "k2_x10_activity", "k2_x100_activity"):
-        primary = data[f"{name}_primary_nucleation_flux_uM_per_hour"].mean(axis=1)
-        secondary = data[f"{name}_secondary_nucleation_flux_uM_per_hour"].mean(axis=1)
-        if name == "k2_x1_activity":
-            ax.plot(time, primary, color="#2166ac", label="Primary nucleation flux")
-            ax.plot(time, secondary, color="#b2182b", label="Secondary nucleation flux")
+    name = "k2_x1_activity"
+    ax.plot(time, data[f"{name}_primary_nucleation_flux_uM_per_hour"].mean(axis=1),
+            color="#2166ac", label="Primary nucleation flux")
+    ax.plot(time, data[f"{name}_secondary_nucleation_flux_uM_per_hour"].mean(axis=1),
+            color="#b2182b", label="Secondary nucleation flux")
     ax.set(title="Mean nucleation flux (reference k₂)",
            xlabel="Aggregation time (hours)", ylabel="µM-equivalent per hour")
     ax.legend(frameon=False, fontsize=8)
 
     ax = axes[1, 1]
     mass = data["k2_x1_activity_fibril_mass_uM"][-1]
-    ax.scatter(activity, mass, s=24, alpha=0.75, label="Activity-driven source", color="#2166ac")
+    ax.scatter(activity, mass, s=24, alpha=0.75,
+               label="Activity-driven source", color="#2166ac")
     uniform = data["k2_x1_uniform_activity_fibril_mass_uM"][-1]
-    ax.scatter(activity, uniform, s=24, alpha=0.55, label="Uniform-source control", color="#762a83")
+    ax.scatter(activity, uniform, s=24, alpha=0.55,
+               label="Uniform-source control", color="#762a83")
     ax.set(title="Regional activity proxy vs final fibril mass (reference k₂)",
            xlabel="TVB normalized activity fraction", ylabel="Final fibril mass (µM)")
     ax.legend(frameon=False, fontsize=8)
@@ -81,15 +125,15 @@ def main() -> None:
     fig.savefig(root / "abeta_dynamics.png", dpi=180, facecolor="white")
     plt.close(fig)
 
-    figures = summary["outputs"]
-    if "abeta_dynamics.png (after running figures.py)" in figures:
-        summary["outputs"] = [
-            "abeta_network_timeseries.npz", "regional_summary.csv", "summary.json",
-            "abeta_dynamics.png",
-        ]
-        (root / "summary.json").write_text(
-            __import__("json").dumps(summary, indent=2, allow_nan=False) + "\n"
-        )
+    make_brain_network(data, root)
+    summary["outputs"] = [
+        "abeta_network_timeseries.npz",
+        "regional_summary.csv",
+        "summary.json",
+        "abeta_dynamics.png",
+        "brain_network.png",
+    ]
+    (root / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
 
 
 if __name__ == "__main__":

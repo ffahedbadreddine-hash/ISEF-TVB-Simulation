@@ -7,6 +7,9 @@ from abeta_kinetics import rate_terms, rhs, simulate_region
 
 
 class AbetaKineticsTests(unittest.TestCase):
+    def test_literature_reference_primary_nucleation_constant(self):
+        from abeta_kinetics import AB
+        self.assertAlmostEqual(AB['k_n_M_minus_1_s_minus_1'], 3e-4)
     def test_mass_balance_is_source_minus_monomer_clearance(self):
         state = np.array([3.0e-6, 1.0e-7, 2.0e-10, 3.0e-10])
         rates = rate_terms(state, 0.4, 10.0)

@@ -195,7 +195,7 @@ python simulate.py results
 python figures.py results
 ~~~
 
-The simulation first runs the 76-region TVB model, derives a normalized regional activity index from the Jansen–Rit pyramidal sigmoid, and then uses that index to modulate an Aβ monomer-supply term. The molecular model includes primary nucleation, elongation, and fibril-surface secondary nucleation over a separate 24-hour time window. It evaluates secondary-nucleation multipliers of 0×, 1×, 10×, and 100× plus a uniform-activity control.
+The simulation first runs the 76-region TVB model, derives a normalized regional activity index from the Jansen–Rit pyramidal sigmoid, and then uses that index to modulate an Aβ monomer-supply term. The molecular model includes primary nucleation, elongation, and fibril-surface secondary nucleation over a separate 24-hour time window. It evaluates secondary-nucleation multipliers of 0×, 1×, 10×, and 100× plus a uniform-activity control. The output includes `brain_network.png`, a projection of the real TVB region centroids and structural connections, coloured by modeled Aβ fibril mass.
 
 This is a **one-way, exploratory multiscale model**. Fibril mass is not fed back into Jansen–Rit parameters. The in-vitro aggregation reference parameters, assumed monomer clearance, activity-to-supply gain, and public demonstration connectome are not calibrated to human brain tissue or an Alzheimer's cohort. See the Phase 09 guide for equations, assumptions, tests, and limitations. A GitHub Actions workflow is included to run this phase and retain its result bundle as an artifact.
 

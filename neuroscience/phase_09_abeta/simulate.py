@@ -24,7 +24,7 @@ from network import ASSET_HASH, CONFIG as TVB_CONFIG, asset, run  # noqa: E402
 from abeta_kinetics import CONFIG, simulate_scenarios  # noqa: E402
 
 
-def run_tvb_activity() -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
+def run_tvb_activity() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, dict]:
     """Run the existing 76-region TVB Jansen-Rit model and derive activity indices."""
     net = CONFIG["tvb"]
     weights, lengths, labels, centres = asset()
@@ -63,13 +63,13 @@ def run_tvb_activity() -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
     delay_steps = np.asarray(metadata.pop("delays_steps"))
     metadata["maximum_delay_steps"] = int(delay_steps.max())
     metadata["normalization_divisor"] = row_norm
-    return time_ms[keep], labels, activity_fraction, metadata
+    return time_ms[keep], labels, centres, weights / row_norm, activity_fraction, metadata
 
 
 def write_results(output_dir: Path) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     net = CONFIG["tvb"]
-    time_ms, labels, activity, network_metadata = run_tvb_activity()
+    time_ms, labels, centres, normalized_weights, activity, network_metadata = run_tvb_activity()
     result = simulate_scenarios(activity, labels)
     time_hours = result["time_hours"]
     scenarios = result["scenarios"]
@@ -79,6 +79,8 @@ def write_results(output_dir: Path) -> None:
         "labels": labels,
         "tvb_activity_fraction": activity,
         "tvb_retained_time_ms": time_ms,
+        "region_centres": centres,
+        "normalized_structural_weights": normalized_weights,
     }
     rows = []
     scenario_summary = {}
@@ -135,6 +137,7 @@ def write_results(output_dir: Path) -> None:
         "feedback_to_jansen_rit": False,
         "region_count": len(labels),
         "region_labels_in_original_TVB_order": [str(x) for x in labels],
+        "region_centres_source": "Region centroid coordinates packaged with TVB connectivity_76; not a cortical surface mesh.",
         "tvb": {
             "parameters": net,
             "activity_proxy": "time average of sigmoid(r*(y1-y2-v0)) after burn-in",
@@ -160,6 +163,7 @@ def write_results(output_dir: Path) -> None:
             "regional_summary.csv",
             "summary.json",
             "abeta_dynamics.png (after running figures.py)",
+            "brain_network.png (after running figures.py)",
         ],
     }
     (output_dir / "summary.json").write_text(

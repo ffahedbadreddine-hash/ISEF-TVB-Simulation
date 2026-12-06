@@ -2,40 +2,51 @@
   "purpose": "Exploratory one-way multiscale coupling of a TVB Jansen-Rit network to regional Aβ42 aggregation kinetics",
   "tvb": {
     "connectivity_dataset": "TVB public connectivity_76 demonstration dataset",
-    "midpoint_mV": 6.0,
-    "conduction_speed_m_per_s": 3.0,
-    "global_coupling_strength": 1.0,
+    "midpoint_mV": 6,
+    "conduction_speed_m_per_s": 3,
+    "global_coupling_strength": 1,
     "integration_step_ms": 0.25,
-    "output_interval_ms": 4.0,
-    "duration_ms": 24000.0,
-    "discard_initial_ms": 4000.0
+    "output_interval_ms": 4,
+    "duration_ms": 24000,
+    "discard_initial_ms": 4000
   },
   "activity_to_amyloid_link": {
     "activity_index": "regional time-average of the normalized Jansen-Rit pyramidal sigmoid S(y1-y2)/(2*nu_max), over the retained TVB window",
-    "base_monomer_target_uM": 4.0,
-    "monomer_clearance_half_life_hours": 12.0,
+    "base_monomer_target_uM": 4,
+    "monomer_clearance_half_life_hours": 12,
     "activity_supply_gain": 0.5,
     "interpretation": "Phenomenological source-term modulation motivated qualitatively by evidence that synaptic activity regulates interstitial-fluid Aβ. The gain and clearance half-life are exploratory assumptions, not fitted brain parameters."
   },
   "abeta42_kinetics": {
     "concentration_unit": "mol/L",
     "time_unit": "seconds",
-    "initial_monomer_uM": 4.0,
-    "initial_fibril_mass_uM": 0.0,
-    "initial_primary_fibril_concentration_M": 0.0,
-    "initial_secondary_fibril_concentration_M": 0.0,
+    "initial_monomer_uM": 4,
+    "initial_fibril_mass_uM": 0,
+    "initial_primary_fibril_concentration_M": 0,
+    "initial_secondary_fibril_concentration_M": 0,
     "primary_nucleation_order_nc": 2,
     "secondary_nucleation_order_n2": 2,
-    "k_n_M_minus_1_s_minus_1": 0.3,
-    "k_2_M_minus_2_s_minus_1": 10000.0,
-    "k_plus_M_minus_1_s_minus_1": 3000000.0,
-    "duration_hours": 24.0,
+    "k_n_M_minus_1_s_minus_1": 0.0003,
+    "k_2_M_minus_2_s_minus_1": 10000,
+    "k_plus_M_minus_1_s_minus_1": 3000000,
+    "duration_hours": 24,
     "sample_interval_hours": 0.25,
-    "secondary_nucleation_multipliers": [0.0, 1.0, 10.0, 100.0],
+    "secondary_nucleation_multipliers": [
+      0,
+      1,
+      10,
+      100
+    ],
     "additional_uniform_activity_control": true,
     "solver": "SciPy solve_ivp(method='BDF')",
     "relative_tolerance": 1e-8,
-    "absolute_tolerance_M": [1e-14, 1e-14, 1e-16, 1e-16]
+    "absolute_tolerance_M": [
+      1e-14,
+      1e-14,
+      1e-16,
+      1e-16
+    ],
+    "parameter_source": "Cohen et al. 2013 PNAS Aβ42 in-vitro reference; condition-specific laboratory values, not human-brain estimates."
   },
   "limitations": [
     "The TVB connectome is a public demonstration network, not a patient-specific or validated Alzheimer's connectome.",
@@ -43,6 +54,7 @@
     "The molecular rate constants are an in-vitro Aβ42 reference parameter set and are not asserted to be physiological human-brain values.",
     "The activity-dependent Aβ supply term is phenomenological and is not calibrated to measured regional Aβ secretion.",
     "The model is one-way coupled: neural activity modulates Aβ monomer supply; fibril mass is not fed back into neural parameters.",
-    "Primary nucleation is included to create seed fibrils; elongation and fibril-surface secondary nucleation are modeled explicitly. Fragmentation, transport, clearance of fibrils, plaque compaction, tau, glia, and soluble oligomer toxicity are not modeled."
+    "Primary nucleation is included to create seed fibrils; elongation and fibril-surface secondary nucleation are modeled explicitly. Fragmentation, transport, clearance of fibrils, plaque compaction, tau, glia, and soluble oligomer toxicity are not modeled.",
+    "The activity-dependent monomer source is a phenomenological extension that changes the closed-batch in-vitro experiment; its outputs are not an in-vivo time course."
   ]
 }
