@@ -17,7 +17,7 @@ import sys
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-PHASE08A = HERE.parents[1] / "phase_08a"
+PHASE08A = HERE.parent / "phase_08a"
 sys.path.insert(0, str(PHASE08A))
 
 from network import ASSET_HASH, CONFIG as TVB_CONFIG, asset, run  # noqa: E402
